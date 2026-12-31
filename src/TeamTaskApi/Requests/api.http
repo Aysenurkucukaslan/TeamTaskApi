@@ -1,0 +1,103 @@
+@baseUrl = http://localhost:5150
+
+### 1. Kullanıcıları listele (X-User-Id olmadan -> 401 döner)
+GET {{baseUrl}}/api/users
+
+### 2. Kullanıcıları listele (Ayşe - Yönetici)
+GET {{baseUrl}}/api/users
+X-User-Id: 1
+
+### 3. Yeni görev oluştur (Mehmet'e atanır, her zaman ToDo başlar)
+POST {{baseUrl}}/api/tasks
+X-User-Id: 1
+Content-Type: application/json
+
+{
+  "title": "API dokümantasyonunu hazırla",
+  "description": "README ve KARARLAR.md dosyalarını tamamla.",
+  "assignedUserId": 2,
+  "priority": "High",
+  "dueDate": "2027-01-10T18:00:00Z"
+}
+
+### 4. Görevleri listele (sayfalı + filtreli)
+GET {{baseUrl}}/api/tasks?status=ToDo&assignedUserId=2&page=1&pageSize=10
+X-User-Id: 2
+
+### 5. Görev detayı getir
+GET {{baseUrl}}/api/tasks/1
+X-User-Id: 2
+
+### 6. Görev güncelle
+PUT {{baseUrl}}/api/tasks/1
+X-User-Id: 2
+Content-Type: application/json
+
+{
+  "title": "API dokümantasyonunu güncelle",
+  "description": "Swagger açıklamaları eklendi.",
+  "assignedUserId": 2,
+  "priority": "Medium",
+  "dueDate": "2027-01-12T18:00:00Z"
+}
+
+### 7. Alt görev ekle
+POST {{baseUrl}}/api/tasks/1/subtasks
+X-User-Id: 2
+Content-Type: application/json
+
+{
+  "title": "KARARLAR.md taslağını yaz"
+}
+
+### 8. Durum geçişi - Yetkisiz kullanıcı (Zeynep, Mehmet'in görevi -> 403)
+PATCH {{baseUrl}}/api/tasks/1/status
+X-User-Id: 3
+Content-Type: application/json
+
+{
+  "newStatus": "InProgress"
+}
+
+### 9. Durum geçişi - Kural ihlali (ToDo -> Done -> 409)
+PATCH {{baseUrl}}/api/tasks/1/status
+X-User-Id: 2
+Content-Type: application/json
+
+{
+  "newStatus": "Done"
+}
+
+### 10. Durum geçişi - Geçerli (ToDo -> InProgress -> 200)
+PATCH {{baseUrl}}/api/tasks/1/status
+X-User-Id: 2
+Content-Type: application/json
+
+{
+  "newStatus": "InProgress"
+}
+
+### 11. Alt görevi tamamla
+PATCH {{baseUrl}}/api/tasks/1/subtasks/1/complete
+X-User-Id: 2
+
+### 12. Durum geçişi - Geçerli (InProgress -> Done -> 200)
+PATCH {{baseUrl}}/api/tasks/1/status
+X-User-Id: 1
+Content-Type: application/json
+
+{
+  "newStatus": "Done"
+}
+
+### 13. Durum geçmişini görüntüle
+GET {{baseUrl}}/api/tasks/1/history
+X-User-Id: 1
+
+### 14. İş yükü raporu
+GET {{baseUrl}}/api/reports/workload
+X-User-Id: 1
+
+### 15. Görevi sil
+DELETE {{baseUrl}}/api/tasks/1
+X-User-Id: 1
