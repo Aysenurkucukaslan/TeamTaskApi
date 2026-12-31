@@ -1,0 +1,23 @@
+## .NET / Visual Studio
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.idea/
+.vscode/
+
+## Local SQLite database files
+*.db
+*.db-shm
+*.db-wal
+
+## Test results
+TestResults/
+coverage/
+
+## OS files
+.DS_Store
+Thumbs.db
