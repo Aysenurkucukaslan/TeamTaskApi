@@ -120,8 +120,7 @@ public class TaskService
         _db.TaskItems.Add(task);
         await _db.SaveChangesAsync();
 
-        task.AssignedUser = assignedUser;
-        return MapToDetail(task);
+        return MapToDetail(task, assignedUser.Name);
     }
 
     public async Task<TaskDetailResponse> UpdateTaskAsync(int id, UpdateTaskRequest request)
@@ -158,8 +157,7 @@ public class TaskService
 
         await _db.SaveChangesAsync();
 
-        task.AssignedUser = newAssignee;
-        return MapToDetail(task);
+        return MapToDetail(task, newAssignee.Name);
     }
 
     public async Task DeleteTaskAsync(int id)
@@ -352,13 +350,13 @@ public class TaskService
             _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
         };
 
-    private static TaskDetailResponse MapToDetail(TaskItem task) =>
+    private static TaskDetailResponse MapToDetail(TaskItem task, string? assignedUserNameOverride = null) =>
         new(
             task.Id,
             task.Title,
             task.Description,
             task.AssignedUserId,
-            task.AssignedUser.Name,
+            assignedUserNameOverride ?? task.AssignedUser.Name,
             task.Priority,
             task.DueDate,
             task.Status,
