@@ -1,6 +1,6 @@
 # KARARLAR.md
 
-Bu dosya, `TeamTaskApi` projesinde verilen en önemli tasarım kararlarını, iş yükü raporu performans analizini ve düşünme sorusunun cevabını içerir. Tüm maddeler doğrudan mevcut kodla uyumludur.
+Bu dosya, `TeamTaskApi` projesinde verilen önemli tasarım kararlarını, iş yükü raporu performans analizini ve düşünme sorusunun cevabını içerir. Tüm maddeler doğrudan mevcut kodla uyumludur.
 
 ---
 
@@ -14,15 +14,15 @@ Bu dosya, `TeamTaskApi` projesinde verilen en önemli tasarım kararlarını, i�
 
 ### Karar 2: İlişkisel veritabanı olarak SQLite seçilmesi
 - **Karar:** EF Core 8 ile birlikte SQLite (`teamtask.db`) kullandım.
-- **Neden:** Doküman temiz bir bilgisayarda yalnızca README adımlarıyla uygulamanın çalışmasını bekliyor. SQLite ile Docker, SQL Server veya PostgreSQL kurulumu olmadan `dotnet run` ile gerçek ilişkisel veritabanı (foreign key, transaction, indeks) anında ayağa kalkıyor. Testlerde de bellek içi gerçek SQLite (`DataSource=:memory:`) kullandığım için üretim sorgusuyla test ortamı birebir aynı çalışıyor.
+- **Neden:** Doküman temiz bir bilgisayarda yalnızca README adımlarıyla uygulamanın çalışmasını sağlamaktadır. SQLite ile Docker, SQL Server veya PostgreSQL kurulumu olmadan `dotnet run` ile gerçek ilişkisel veritabanı (foreign key, transaction, indeks) anında ayağa kalkıyor. Testlerde de bellek içi gerçek SQLite (`DataSource=:memory:`) kullandığım için üretim sorgusuyla test ortamı birebir aynı çalışıyor.
 - **Alternatif:** PostgreSQL veya SQL Server kullanmak.
 - **Bedeli:** SQLite aynı anda tek yazıcıya izin verdiğinden yüksek eşzamanlı yazma trafiğinde üretim için ideal değildir. Ayrıca `DateTime` değerlerini metin (`yyyy-MM-dd HH:mm:ss.fffffff`) olarak sakladığı için ham SQL sorgularında tarih formatına dikkat etmek gerekir (`ReportService.cs` içinde bu format açıkça eşleştirilmiştir).
 
 ### Karar 3: İsteği yapan kullanıcının `X-User-Id` başlığıyla iletilmesi
-- **Karar:** Tüm `/api/*` isteklerinde `X-User-Id` HTTP başlığı zorunlu tutuldu ve `CurrentUserMiddleware` içinde veritabanından doğrulanıp `ICurrentUserAccessor` (Scoped) servisine yazıldı. `/swagger` yolları arayüzün açılabilmesi için bu kontrolden hariç tutuldu.
+- **Karar:** Tüm `/api/*` isteklerinde `X-User-Id` HTTP başlığı zorunlu tutuldu ve `CurrentUserMiddleware` içinde veritabanından doğrulanıp `ICurrentUserAccessor` servisine yazıldı. `/swagger` yolları arayüzün açılabilmesi için bu kontrolden hariç tutuldu.
 - **Neden:** Kayıt/giriş ve JWT beklenmediği için en basit, şeffaf ve Swagger/curl/`.http` ile tek hamlede denenebilir çözüm bu oldu. Her controller'da tekrar tekrar header kontrolü yapmak yerine middleware ile tek noktada yönetildi.
 - **Alternatif:** Query string (`?userId=1`) veya request body içinde kullanıcı ID'si göndermek.
-- **Bedeli:** Gerçek bir kimlik doğrulama değildir; isteyen herkes başlık değerini değiştirerek başka bir kullanıcı gibi istek atabilir. Bu durum yalnızca staj vaka çalışmasının "JWT/giriş beklenmiyor" kısıtı nedeniyle bilinçli bir tercihtir.
+- **Bedeli:** Gerçek bir kimlik doğrulama değildir; isteyen herkes başlık değerini değiştirerek başka bir kullanıcı gibi istek atabilir. Bu durum yalnızca staj vaka çalışmasının "JWT/giriş beklenmiyor" kısıtı nedeniyle bu şekilde oluşturdum.
 
 ### Karar 4: Tamamlama süresinin `TaskStatusHistories` tablosundan ve toplu SQL CTE ile hesaplanması
 - **Karar:** `TaskItems` tablosuna ayrıca `StartedAt` / `CompletedAt` kolonları eklemek yerine tek gerçek kaynak (single source of truth) olarak `TaskStatusHistories` tablosunu tuttum. İş yükü raporunu ise `ReportService.cs` içinde veritabanında tek seferde çalışan bir SQL CTE sorgusuyla hesapladım.
@@ -79,12 +79,12 @@ Sorgu 3 CTE'den oluşur ve `Users` tablosuna `LEFT JOIN` ile bağlanır:
 > **Senaryo:** Mehmet'in `InProgress` durumunda 2 görevi var. Mehmet A görevini, yöneticisi Ayşe de Mehmet'in B görevini **tam aynı anda** başlatıyor.
 
 ### 1. Senin kodunda bu durumda ne olur? Neden?
-Mevcut `TaskService.ChangeStatusAsync` kodunda bir **"kontrol et, sonra yaz" (check-then-act / TOCTOU)** yarış durumu vardır:
+`TaskService.ChangeStatusAsync` kodunda bir **"kontrol et, sonra yaz" (check-then-act / TOCTOU)** yarış durumu vardır:
 - İki istek de aynı anda çalışmaya başlarsa, ikisi de `EnsureUserUnderInProgressLimitAsync` içindeki `COUNT(*)` sorgusunu henüz karşı taraf `SaveChangesAsync()` yapmadan çalıştırıp Mehmet'in aktif görev sayısını **`2`** olarak okur.
 - İki istek de `2 < 3` kontrolünü geçer.
 - Ardından ikisi de `SaveChangesAsync()` çağırır. SQLite tek yazıcı kilidiyle iki yazma işlemini sırayla işlese bile artık kontrol aşaması geçildiği için hem A hem B görevi `InProgress` olur ve Mehmet'in **4 aktif görevi** oluşarak Kural 3 bozulur.
 
 ### 2. Sınırın aşılmasını nasıl önlersin?
-- **SQLite'da:** `ChangeStatusAsync` içindeki durum/limit kontrolü, görev güncellemesi ve tarihçe ekleme adımlarının tamamını **`BEGIN IMMEDIATE`** transaction'ı içine alırım. Bu modda SQLite yazma kilidini transaction başlar başlamaz alır; ikinci istek ilkinin commit'ini bekler, ardından güncel sayıyı (`3`) görür ve `409 Conflict` ile reddedilir. (Eşzamanlılıkta "database is locked" almamak için makul bir `busy_timeout` da ayarlanır.)
+- **SQLite'da:** `ChangeStatusAsync` içindeki durum/limit kontrolü, görev güncellemesi ve tarihçe ekleme adımlarının tamamını **`BEGIN IMMEDIATE`** transaction'ı içine alırım. Bu modda SQLite yazma kilidini transaction başlar başlamaz alır; ikinci istek ilkinin commit'ini bekler, ardından güncel sayıyı (`3`) görür ve `409 Conflict` ile reddedilir.
 - **PostgreSQL / SQL Server gibi üretim veritabanlarında:** Tüm tabloyu kilitlemek yerine **hedef kullanıcı satırını** transaction içinde kilitlerim (ör. PostgreSQL'de `SELECT Id FROM Users WHERE Id = @assignedUserId FOR UPDATE` veya `pg_advisory_xact_lock(@assignedUserId)`). Böylece aynı anda sadece **aynı kullanıcının** `InProgress` geçişleri sıraya girer; farklı kullanıcıların görevleri birbirini bloklamadan eşzamanlı çalışmaya devam eder.
 - **Ek not:** `UpdateTaskAsync` içindeki `InProgress` görev atama değişikliği de aynı kilidi kullanmalıdır ki atama değiştirme ile görev başlatma arasında da aynı yarış durumu yaşanmasın.

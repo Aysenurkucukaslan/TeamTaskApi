@@ -3,7 +3,7 @@
 Intellium **Backend Geliştirici Stajyeri** vaka çalışması kapsamında geliştirilmiş REST API projesidir.  
 Küçük bir yazılım ekibinin görevlerini, alt görevlerini, iş kurallarını, durum geçmişini ve kullanıcı bazlı iş yükü raporlarını yönetir.
 
-> **Not:** C# ve .NET ile ilk projemdir; bu nedenle gereksiz soyutlamalardan kaçınan, okunması kolay ve tek sorumluluklu sade bir yapı tercih edilmiştir. Tasarım kararlarının tamamı [KARARLAR.md](./KARARLAR.md) dosyasında belgelenmiştir.
+
 
 ## Özellikler
 
@@ -25,7 +25,7 @@ Küçük bir yazılım ekibinin görevlerini, alt görevlerini, iş kuralların�
 ## Gereksinimler
 
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (projenin hedef çatısı `net8.0`)
-- Harici bir veritabanı kurulumu gerekmez (SQLite kullanılır; uygulama açılışında migration'lar ve 4 kullanıcı otomatik oluşturulur).
+- Harici bir veritabanı kurulumu gerekmez.SQLite kullanılır; uygulama açılışında migration'lar ve 4 kullanıcı otomatik oluşturulur.
 
 ## Kurulum ve Çalıştırma
 
@@ -58,11 +58,6 @@ Kayıt/giriş veya JWT yerine her `/api/*` isteğinde **`X-User-Id`** HTTP başl
 
 - **Swagger üzerinden:** Sağ üstteki **Authorize** butonuna tıklayın ve `X-User-Id` alanına `1`, `2`, `3` veya `4` yazıp onaylayın.
 - **Hazır `.http` dosyası ile:** `src/TeamTaskApi/Requests/api.http` dosyasını Visual Studio, Rider veya VS Code (REST Client eklentisi) ile açıp istekleri doğrudan çalıştırabilirsiniz.
-- **`curl` örneği:**
-
-```bash
-curl -H "X-User-Id: 1" http://localhost:5150/api/users
-```
 
 `X-User-Id` gönderilmezse veya veritabanında olmayan bir ID gönderilirse API `401 Unauthorized` döner.
 
@@ -74,7 +69,7 @@ dotnet test
 
 ## 10.000 Örnek Görev Üretme (Rapor Performans Testi)
 
-İş yükü raporunu 10.000 görevle test etmek için aşağıdaki komutu çalıştırabilirsiniz (bu veri üretimi dokümanda belirtildiği gibi 3 aktif görev sınırına uymaz):
+İş yükü raporunu 10.000 görevle test etmek için aşağıdaki komutu çalıştırabilirsiniz:
 
 ```bash
 dotnet run --project src/TeamTaskApi -- --seed-bulk
@@ -88,7 +83,6 @@ dotnet run --project src/TeamTaskApi -- --seed-bulk=5000
 
 Ardından `GET /api/reports/workload` uç noktasını çağırarak raporu görebilirsiniz.
 
-> **Temiz başlangıca dönmek için:** `src/TeamTaskApi/teamtask.db` dosyasını silip `dotnet run --project src/TeamTaskApi` çalıştırmanız yeterlidir.
 
 ## API Uç Noktaları
 
@@ -126,6 +120,14 @@ Reddedilen tüm istekler (iş kuralı ihlali, yetkisiz erişim, validasyon hatas
 | `403 Forbidden` | Başkasının görevinin durumunu değiştirmeye çalışan üye (Kural 4) |
 | `404 Not Found` | URL'deki görev veya alt görev bulunamadı |
 | `409 Conflict` | Durum geçişi ihlali, tamamlanmamış alt görev, 3 aktif görev sınırı, `Done` göreve alt görev ekleme |
+
+## Ekran Görüntüleri (swagger'dan deneme görüntüleri ekledim.)
+
+### İş Yükü Raporu (`GET /api/reports/workload`)
+![İş yükü raporu çıktısı](./docs/workload.png)
+
+### İş Kuralı Hata Cevabı (`409 Conflict` – `ToDo → Done`)
+![İş kuralı hata cevabı](./docs/rule-error.png)
 
 ## Proje Yapısı
 
