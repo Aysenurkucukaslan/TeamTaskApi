@@ -136,6 +136,7 @@ TeamTaskApi/
 ├── TeamTaskApi.sln
 ├── README.md
 ├── KARARLAR.md
+├── docs/
 ├── src/
 │   └── TeamTaskApi/
 │       ├── Controllers/     # İnce HTTP katmanı
