@@ -245,7 +245,7 @@ public class TaskService
                 "Bu görevin durumunu yalnızca atanan kişi veya bir yönetici değiştirebilir.");
         }
 
-        // Kural 1: Durum yalnızca To Do -> In Progress -> Done sırasıyla, birer adım ilerler.
+        // Kural 1: Durum yalnızca To Do -> In Progress -> Done sırasıyla ve birer adım ilerler.
         var isValidTransition =
             (task.Status == TaskItemStatus.ToDo && newStatus == TaskItemStatus.InProgress) ||
             (task.Status == TaskItemStatus.InProgress && newStatus == TaskItemStatus.Done);

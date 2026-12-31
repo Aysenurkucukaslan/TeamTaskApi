@@ -1,3 +1,7 @@
+/// <summary>
+/// Kullanıcıları listeleyen /api/users endpoint'ini yönetir.
+/// </summary>
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TeamTaskApi.Data;

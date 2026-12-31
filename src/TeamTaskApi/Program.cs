@@ -50,7 +50,8 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "Team Task API",
         Version = "v1",
-        Description = "Intellium Backend Staj Vaka Çalışması - Ekip Görev Takip API'si. Tüm /api/* isteklerinde X-User-Id başlığı (1: Ayşe [Yönetici], 2: Mehmet, 3: Zeynep, 4: Can) zorunludur."
+        Description = "Intellium Backend Staj Vaka Çalışması - Ekip Görev Takip API'si."
+
     });
 
     options.AddSecurityDefinition(CurrentUserMiddleware.HeaderName, new OpenApiSecurityScheme

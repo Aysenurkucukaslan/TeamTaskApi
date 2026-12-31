@@ -1,7 +1,7 @@
 namespace TeamTaskApi.Exceptions;
 
 /// <summary>
-/// İş kuralı ve API hatalarını uygun HTTP durum kodu ve kısa hata kodu ile fırlatmak için kullanılır.
+/// İş kuralı ve API hatalarını uygun HTTP durum kodu ve kısa hata kodu ile bildirmek için kullanılır.
 /// </summary>
 public class ApiException : Exception
 {

@@ -1,3 +1,7 @@
+/// <summary>
+///  Beş iş kuralını ve iş yükü raporunu bellek içi gerçek SQLite veritabanıyla doğrulayan xUnit testleri.
+/// </summary>
+
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using TeamTaskApi.Data;
@@ -23,7 +27,7 @@ public sealed class TaskRulesTests : IDisposable
 
     public TaskRulesTests()
     {
-        // Her test kendi bellek içi (in-memory) gerçek SQLite veritabanıyla çalışır.
+        // Her test kendi bellek içi gerçek SQLite veritabanıyla çalışır.
         _connection = new SqliteConnection("DataSource=:memory:");
         _connection.Open();
 

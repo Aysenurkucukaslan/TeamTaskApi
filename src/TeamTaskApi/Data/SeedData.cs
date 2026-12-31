@@ -3,6 +3,9 @@ using TeamTaskApi.Models;
 
 namespace TeamTaskApi.Data;
 
+/// <summary>
+/// Varsayılan kullanıcıları ve görevleri veritabanına ekler.
+/// </summary>
 public static class SeedData
 {
     public static async Task EnsureDefaultUsersAsync(AppDbContext db)
@@ -43,7 +46,7 @@ public static class SeedData
         var now = DateTime.UtcNow;
         var priorities = Enum.GetValues<TaskPriority>();
 
-        const int batchSize = 1000;
+        const int batchSize = 1000; //Bellek kullanımını düşük tutmak için 1000'lik batch'ler halinde eklendi
         var totalInserted = 0;
 
         await using var transaction = await db.Database.BeginTransactionAsync();

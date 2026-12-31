@@ -1,3 +1,8 @@
+
+/// <summary>
+/// Görev CRUD, alt görev, durum değiştirme ve geçmiş endpoint'lerini yönetir; kurallar TaskService içindedir.
+/// </summary>
+
 using Microsoft.AspNetCore.Mvc;
 using TeamTaskApi.Dtos;
 using TeamTaskApi.Models;

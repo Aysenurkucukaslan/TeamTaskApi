@@ -1,3 +1,7 @@
+/// <summary>
+/// Görevlerin durum geçiş geçmişini saklar.
+/// </summary>   
+
 namespace TeamTaskApi.Models;
 
 public class TaskStatusHistory

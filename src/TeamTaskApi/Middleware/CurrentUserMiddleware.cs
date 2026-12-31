@@ -6,8 +6,7 @@ using TeamTaskApi.Services;
 namespace TeamTaskApi.Middleware;
 
 /// <summary>
-/// Tüm /api/* isteklerinde X-User-Id header'ını okur, veritabanında doğrular ve
-/// Scoped CurrentUserAccessor üzerine yazar.
+/// Tüm /api/* isteklerinde X-User-Id header'ını okur, veritabanında doğrular ve Scoped CurrentUserAccessor üzerine yazar.
 /// </summary>
 public class CurrentUserMiddleware
 {

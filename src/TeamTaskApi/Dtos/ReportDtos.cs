@@ -1,3 +1,7 @@
+/// <summary>
+/// // İş yükü raporunda her kullanıcı için dönülecek özet alanları tanımlar.
+/// </summary>
+
 using TeamTaskApi.Models;
 
 namespace TeamTaskApi.Dtos;

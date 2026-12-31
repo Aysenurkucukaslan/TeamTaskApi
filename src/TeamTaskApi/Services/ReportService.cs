@@ -24,7 +24,7 @@ public class ReportService
         var now = DateTime.UtcNow;
         var thirtyDaysAgo = now.AddDays(-30);
 
-        // EF Core SQLite provider'ı DateTime değerlerini "yyyy-MM-dd HH:mm:ss.fffffff" formatında saklar.
+
         var nowFormatted = now.ToString("yyyy-MM-dd HH:mm:ss.fffffff");
         var thirtyDaysAgoFormatted = thirtyDaysAgo.ToString("yyyy-MM-dd HH:mm:ss.fffffff");
 

@@ -1,8 +1,8 @@
+/// <summary>
+/// Ana görev tablosunu (TaskItems) temsil eder. 
+/// </summary>
 namespace TeamTaskApi.Models;
 
-/// <summary>
-/// System.Threading.Tasks.Task ile isim çakışması yaşamamak için TaskItem olarak adlandırıldı.
-/// </summary>
 public class TaskItem
 {
     public int Id { get; set; }

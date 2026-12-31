@@ -1,3 +1,7 @@
+/// <summary>
+///  Bir ana göreve bağlı alt görevleri (Subtasks) ve tamamlanma durumunu temsil eder.
+/// </summary>
+
 namespace TeamTaskApi.Models;
 
 public class Subtask

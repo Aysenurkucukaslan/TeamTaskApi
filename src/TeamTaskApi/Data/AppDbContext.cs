@@ -1,3 +1,7 @@
+/// <summary>
+///  Tablolar, foreign key ilişkileri, silme davranışları ve indeksler burada tanımlanır.
+/// </summary>
+
 using Microsoft.EntityFrameworkCore;
 using TeamTaskApi.Models;
 
@@ -28,6 +32,7 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<TaskItem>(entity =>
         {
+            //3 aktif görev kontrolü ve filtreleme için
             entity.ToTable("TaskItems");
             entity.HasKey(t => t.Id);
             entity.Property(t => t.Title).IsRequired().HasMaxLength(200);
@@ -43,7 +48,7 @@ public class AppDbContext : DbContext
                 .HasForeignKey(t => t.AssignedUserId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Rapor sorgusu (açık/geciken görev), 3 In Progress kontrolü ve kullanıcı+durum filtresi için
+            //  3 In Progress kontrolü ve kullanıcı durum filtresi için
             entity.HasIndex(t => new { t.AssignedUserId, t.Status, t.DueDate })
                 .HasDatabaseName("IX_TaskItems_AssignedUserId_Status_DueDate");
 
@@ -63,9 +68,9 @@ public class AppDbContext : DbContext
             entity.HasOne(s => s.TaskItem)
                 .WithMany(t => t.Subtasks)
                 .HasForeignKey(s => s.TaskItemId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Cascade); //Ana görev silinince alt görevlerin de temizlenmesi için
 
-            // Bir görevin tamamlanmamış alt görevi var mı kontrolü için
+            // Bir görevin tamamlanmamış alt görevi var mı diye kontrol etmek için
             entity.HasIndex(s => new { s.TaskItemId, s.IsCompleted })
                 .HasDatabaseName("IX_Subtasks_TaskItemId_IsCompleted");
         });
@@ -86,13 +91,13 @@ public class AppDbContext : DbContext
             entity.HasOne(h => h.ChangedByUser)
                 .WithMany()
                 .HasForeignKey(h => h.ChangedByUserId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Restrict); //Görevi olan bir kullanıcının yanlışlıkla silinmemesi için
 
             // Bir görevin geçmişini ve son InProgress/Done zamanını hızlı bulmak için
             entity.HasIndex(h => new { h.TaskItemId, h.ToStatus, h.ChangedAt })
                 .HasDatabaseName("IX_TaskStatusHistories_TaskItemId_ToStatus_ChangedAt");
 
-            // Son 30 günde Done'a geçen kayıtları hızlı filtrelemek için
+            // Son 30 günde Done'a geçen kayıtları filtrelemek için
             entity.HasIndex(h => new { h.ToStatus, h.ChangedAt })
                 .HasDatabaseName("IX_TaskStatusHistories_ToStatus_ChangedAt");
         });

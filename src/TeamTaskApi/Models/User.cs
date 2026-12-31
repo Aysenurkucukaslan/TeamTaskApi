@@ -1,3 +1,7 @@
+/// <summary>
+///  Veritabanındaki Users tablosunu ve kullanıcıya atanan görevlerle ilişkisini temsil eder.
+/// </summary>
+
 namespace TeamTaskApi.Models;
 
 public class User
