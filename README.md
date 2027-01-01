@@ -121,7 +121,7 @@ Reddedilen tüm istekler (iş kuralı ihlali, yetkisiz erişim, validasyon hatas
 | `404 Not Found` | URL'deki görev veya alt görev bulunamadı |
 | `409 Conflict` | Durum geçişi ihlali, tamamlanmamış alt görev, 3 aktif görev sınırı, `Done` göreve alt görev ekleme |
 
-## Ekran Görüntüleri (swagger'dan deneme görüntüleri ekledim.)
+## Ekran Görüntüleri (swagger'dan örnek görüntüler)
 
 ### İş Yükü Raporu (`GET /api/reports/workload`)
 ![İş yükü raporu çıktısı](./docs/workload.png)
