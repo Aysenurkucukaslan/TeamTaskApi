@@ -1,6 +1,6 @@
 # TeamTaskApi – Ekip Görev Takip API'si
 
-Intellium **Backend Geliştirici Stajyeri** vaka çalışması kapsamında geliştirilmiş REST API projesidir.  
+Ekip Görev API'si; görevlerin, alt görevlerin ve durum geçişlerinin iş kurallarıyla yönetildiği, iş yükü raporu sunan bir REST API'dir. C# / .NET Web API ile geliştirilmiştir.
 Küçük bir yazılım ekibinin görevlerini, alt görevlerini, iş kurallarını, durum geçmişini ve kullanıcı bazlı iş yükü raporlarını yönetir.
 
 
